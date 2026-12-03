@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-br"
+      th:replace="~{fragments/layout :: layout(~{::head}, ~{::main})}">
+
+<head th:replace="~{fragments/head :: head(~{::title})}">
+    <title>Horários Disponíveis</title>
+</head>
+
+<body>
+
+<main>
+    <div class="container my-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h3 mb-0">Horários Disponíveis</h2>
+                <small class="text-muted">Consulte os horários livres dos médicos e realize o agendamento.</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-secondary"
+                   sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO', 'MEDICO')"
+                   th:href="@{/agenda/list}">Gerenciar Agenda</a>
+                <a class="btn btn-pastel"
+                   sec:authorize="hasRole('PACIENTE') and !hasAnyRole('ADMIN', 'SECRETARIO', 'MEDICO')"
+                   th:href="@{/agendamento/meus-agendamentos}">Meus Agendamentos</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Filtros -->
+        <div class="card card-pastel shadow-sm mb-3">
+            <div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/agenda/disponiveis}" method="get">
+                    <div class="col-md-5">
+                        <label class="form-label" for="filtroMedico">Médico</label>
+                        <select class="form-select" id="filtroMedico" name="medicoId">
+                            <option value="">Todos os médicos</option>
+                            <option th:each="m : ${medicos}" th:value="${m.id}"
+                                    th:selected="${medicoId != null and medicoId == m.id}"
+                                    th:text="${m.nome} + ' (' + ${m.crm} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="filtroData">Data</label>
+                        <input class="form-control" id="filtroData" name="data" type="date" th:value="${data}">
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-pastel flex-fill" type="submit">Filtrar</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/agenda/disponiveis}">Limpar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-pastel align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Médico</th>
+                    <th>CRM</th>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Situação</th>
+                    <th class="text-end" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO', 'PACIENTE')">Ação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${agendas}">
+                    <td th:text="${a.medico.nome}"></td>
+                    <td th:text="${a.medico.crm}"></td>
+                    <td th:text="${#temporals.format(a.data, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${#temporals.format(a.horario, 'HH:mm')}"></td>
+                    <td>
+                        <span class="badge bg-success" th:text="${a.status.descricao}">Disponível</span>
+                    </td>
+                    <td class="text-end" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO', 'PACIENTE')">
+                        <a class="btn btn-sm btn-pastel" th:href="@{/agendamento/agendar/{id}(id=${a.id})}">Agendar</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="alert alert-info" th:if="${#lists.isEmpty(agendas)}">
+            Nenhum horário disponível encontrado no momento.
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

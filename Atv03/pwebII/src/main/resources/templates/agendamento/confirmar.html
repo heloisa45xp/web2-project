@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-br"
+      th:replace="~{fragments/layout :: layout(~{::head}, ~{::main})}">
+
+<head th:replace="~{fragments/head :: head(~{::title})}">
+    <title>Confirmar Presença e Registrar Consulta</title>
+</head>
+
+<body>
+
+<main>
+    <div class="container my-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <div class="card card-pastel shadow-sm">
+                    <div class="card-header">
+                        <h2 class="h5 mb-0">Confirmar Presença e Registrar Consulta</h2>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="border rounded p-3 mb-4 bg-light">
+                            <h3 class="h6 fw-bold mb-2">Dados do Agendamento #<span th:text="${agendamento.id}"></span></h3>
+                            <p class="mb-1"><strong>Paciente:</strong> <span th:text="${agendamento.paciente.nome}"></span> (<span th:text="${agendamento.paciente.cpf}"></span>)</p>
+                            <p class="mb-1"><strong>Médico:</strong> <span th:text="${agendamento.agenda.medico.nome}"></span> (<span th:text="${agendamento.agenda.medico.crm}"></span>)</p>
+                            <p class="mb-0">
+                                <strong>Data e Horário:</strong>
+                                <span th:text="${#temporals.format(agendamento.agenda.data, 'dd/MM/yyyy')}"></span> às
+                                <span th:text="${#temporals.format(agendamento.agenda.horario, 'HH:mm')}"></span>
+                            </p>
+                        </div>
+
+                        <form class="row g-3" th:action="@{/agendamento/confirmar/{id}(id=${agendamento.id})}" method="post">
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="valor">Valor da Consulta (R$)</label>
+                                <input class="form-control" id="valor" name="valor" type="number" step="0.01" min="0"
+                                       value="0.00" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="observacao">Observação da Consulta</label>
+                                <textarea class="form-control" id="observacao" name="observacao" rows="3" maxlength="500"
+                                          th:text="${agendamento.observacao}"></textarea>
+                            </div>
+
+                            <div class="col-12 d-flex gap-2 mt-4">
+                                <button class="btn btn-success" type="submit">Confirmar Presença e Registrar Consulta</button>
+                                <a class="btn btn-outline-secondary" th:href="@{/agendamento/list}">Voltar</a>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

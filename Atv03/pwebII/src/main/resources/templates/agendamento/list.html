@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-br"
+      th:replace="~{fragments/layout :: layout(~{::head}, ~{::main})}">
+
+<head th:replace="~{fragments/head :: head(~{::title})}">
+    <title>Agendamentos da Clínica</title>
+</head>
+
+<body>
+
+<main>
+    <div class="container my-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h3 mb-0">Agendamentos</h2>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-secondary" th:href="@{/consulta/list}">Consultas Registradas</a>
+                <a class="btn btn-pastel" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO')" th:href="@{/agenda/disponiveis}">Novo Agendamento</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Filtros -->
+        <div class="card card-pastel shadow-sm mb-3">
+            <div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/agendamento/list}" method="get">
+                    <div class="col-md-3">
+                        <label class="form-label" for="nomePaciente">Paciente</label>
+                        <input class="form-control" id="nomePaciente" name="nomePaciente" type="text"
+                               placeholder="Nome do paciente" th:value="${nomePaciente}">
+                    </div>
+                    <div class="col-md-3" th:if="${medicoLogado == null}">
+                        <label class="form-label" for="filtroMedico">Médico</label>
+                        <select class="form-select" id="filtroMedico" name="medicoId">
+                            <option value="">Todos os médicos</option>
+                            <option th:each="m : ${medicos}" th:value="${m.id}"
+                                    th:selected="${medicoId != null and medicoId == m.id}"
+                                    th:text="${m.nome}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filtroData">Data</label>
+                        <input class="form-control" id="filtroData" name="data" type="date" th:value="${data}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filtroStatus">Situação</label>
+                        <select class="form-select" id="filtroStatus" name="status">
+                            <option value="">Todas</option>
+                            <option th:each="s : ${statusList}" th:value="${s}"
+                                    th:selected="${status != null and status == s}"
+                                    th:text="${s.descricao}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button class="btn btn-pastel flex-fill" type="submit">Filtrar</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/agendamento/list}">Limpar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-pastel align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Data/Horário</th>
+                    <th>Paciente</th>
+                    <th>Médico</th>
+                    <th>Observação</th>
+                    <th>Situação</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ag : ${agendamentos}">
+                    <td th:text="${ag.id}"></td>
+                    <td>
+                        <span th:text="${#temporals.format(ag.agenda.data, 'dd/MM/yyyy')}"></span>
+                        <span th:text="${#temporals.format(ag.agenda.horario, 'HH:mm')}"></span>
+                    </td>
+                    <td th:text="${ag.paciente.nome}"></td>
+                    <td th:text="${ag.agenda.medico.nome}"></td>
+                    <td th:text="${ag.observacao}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${ag.status.name() == 'AGENDADO'} ? 'bg-warning text-dark' : (${ag.status.name() == 'REALIZADO'} ? 'bg-success' : 'bg-danger')"
+                              th:text="${ag.status.descricao}"></span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-success"
+                           sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO')"
+                           th:if="${ag.status.name() == 'AGENDADO'}"
+                           th:href="@{/agendamento/confirmar/{id}(id=${ag.id})}">Confirmar Presença</a>
+
+                        <form th:if="${ag.status.name() == 'AGENDADO'}"
+                              sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO')"
+                              th:action="@{/agendamento/cancelar/{id}(id=${ag.id})}"
+                              method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" type="submit"
+                                    onclick="return window.confirm('Cancelar este agendamento e liberar o horário?')">Cancelar</button>
+                        </form>
+
+                        <a class="btn btn-sm btn-pastel"
+                           th:if="${ag.status.name() == 'REALIZADO' and ag.consulta != null}"
+                           th:href="@{/consulta/edit/{id}(id=${ag.consulta.id})}">Ver Consulta</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="alert alert-info" th:if="${#lists.isEmpty(agendamentos)}">
+            Nenhum agendamento encontrado.
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-br"
+      th:replace="~{fragments/layout :: layout(~{::head}, ~{::main})}">
+
+<head th:replace="~{fragments/head :: head(~{::title})}">
+    <title>Realizar Agendamento</title>
+</head>
+
+<body>
+
+<main>
+    <div class="container my-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <div class="card card-pastel shadow-sm">
+                    <div class="card-header">
+                        <h2 class="h5 mb-0">Realizar Agendamento</h2>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Resumo do horário selecionado -->
+                        <div class="border rounded p-3 mb-4 bg-light">
+                            <h3 class="h6 fw-bold mb-2">Horário Selecionado</h3>
+                            <p class="mb-1"><strong>Médico:</strong> <span th:text="${agenda.medico.nome}"></span> (<span th:text="${agenda.medico.crm}"></span>)</p>
+                            <p class="mb-1"><strong>Data:</strong> <span th:text="${#temporals.format(agenda.data, 'dd/MM/yyyy')}"></span></p>
+                            <p class="mb-0"><strong>Horário:</strong> <span th:text="${#temporals.format(agenda.horario, 'HH:mm')}"></span></p>
+                        </div>
+
+                        <form class="row g-3" th:action="@{/agendamento/agendar}" method="post">
+                            <input type="hidden" name="agendaId" th:value="${agenda.id}">
+
+                            <div class="col-12" th:if="${pacienteLogado != null}">
+                                <label class="form-label" for="pacienteFixo">Paciente</label>
+                                <input class="form-control" id="pacienteFixo" type="text"
+                                       th:value="${pacienteLogado.nome} + ' — CPF: ' + ${pacienteLogado.cpf}" readonly>
+                            </div>
+
+                            <div class="col-12" th:if="${pacienteLogado == null}">
+                                <label class="form-label" for="pacienteId">Paciente</label>
+                                <select class="form-select" id="pacienteId" name="pacienteId" required>
+                                    <option value="">Selecione o Paciente</option>
+                                    <option th:each="p : ${pacientes}" th:value="${p.id}"
+                                            th:text="${p.nome} + ' (' + ${p.cpf} + ')'"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="observacao">Observação (opcional)</label>
+                                <textarea class="form-control" id="observacao" name="observacao" rows="3" maxlength="500"
+                                          placeholder="Motivo da visita, sintomas ou informações para a recepção"></textarea>
+                            </div>
+
+                            <div class="col-12 d-flex gap-2 mt-4">
+                                <button class="btn btn-pastel" type="submit">Confirmar Agendamento</button>
+                                <a class="btn btn-outline-secondary" th:href="@{/agenda/disponiveis}">Voltar</a>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

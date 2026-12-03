@@ -1,0 +1,10 @@
+<div th:fragment="alerts" xmlns:th="http://www.thymeleaf.org">
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${mensagemSucesso}">
+        <span th:text="${mensagemSucesso}">Operação realizada com sucesso.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${mensagemErro}">
+        <span th:text="${mensagemErro}">Ocorreu um erro.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+</div>
