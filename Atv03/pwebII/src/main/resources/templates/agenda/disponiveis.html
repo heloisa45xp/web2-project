@@ -13,8 +13,9 @@
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <h2 class="h3 mb-0">Horários Disponíveis</h2>
-                <small class="text-muted">Consulte os horários livres dos médicos e realize o agendamento.</small>
+                <h2 class="h3 mb-0" th:text="${medicoLogado != null} ? 'Meus Horários Disponíveis' : 'Horários Disponíveis'">Horários Disponíveis</h2>
+                <small class="text-muted" th:if="${medicoLogado == null}">Consulte os horários livres dos médicos e realize o agendamento.</small>
+                <small class="text-muted" th:if="${medicoLogado != null}">Consulte os seus horários livres cadastrados na agenda.</small>
             </div>
             <div class="d-flex gap-2">
                 <a class="btn btn-outline-secondary"
@@ -32,7 +33,7 @@
         <div class="card card-pastel shadow-sm mb-3">
             <div class="card-body">
                 <form class="row g-2 align-items-end" th:action="@{/agenda/disponiveis}" method="get">
-                    <div class="col-md-5">
+                    <div class="col-md-5" th:if="${medicoLogado == null}">
                         <label class="form-label" for="filtroMedico">Médico</label>
                         <select class="form-select" id="filtroMedico" name="medicoId">
                             <option value="">Todos os médicos</option>
@@ -41,7 +42,7 @@
                                     th:text="${m.nome} + ' (' + ${m.crm} + ')'"></option>
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div th:class="${medicoLogado == null} ? 'col-md-4' : 'col-md-9'">
                         <label class="form-label" for="filtroData">Data</label>
                         <input class="form-control" id="filtroData" name="data" type="date" th:value="${data}">
                     </div>

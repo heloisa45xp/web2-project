@@ -65,7 +65,7 @@ public class ConsultaController {
         Long filtroMedicoId = (medicoLogado != null) ? medicoLogado.getId() : medicoId;
 
         model.addAttribute("consultas", repository.buscar(filtroMedicoId, null, nomePaciente, data));
-        model.addAttribute("medicos", medicoRepository.medicos());
+        model.addAttribute("medicos", medicoLogado != null ? java.util.List.of(medicoLogado) : medicoRepository.medicos());
         model.addAttribute("medicoLogado", medicoLogado);
         model.addAttribute("medicoId", filtroMedicoId);
         model.addAttribute("nomePaciente", nomePaciente);

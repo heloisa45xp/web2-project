@@ -328,4 +328,35 @@ class AgendaAgendamentoTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/medico/consultas/3"));
     }
+
+    @Test
+    @DisplayName("Medico visualiza apenas sua propria disponibilidade em /agenda/disponiveis e /agenda/list")
+    @SuppressWarnings("unchecked")
+    void medicoVisualizaApenasSuaPropriaDisponibilidade() throws Exception {
+        // import.sql possui horario disponivel para Dra. Maria (id=4) e para Dr. Roberto (id=3)
+        // Mesmo tentando filtrar por medicoId=4, dr.roberto (id=3) so ve seus proprios horarios
+        var resultDisponiveis = mockMvc.perform(get("/agenda/disponiveis")
+                        .with(user("dr.roberto").roles("MEDICO"))
+                        .param("medicoId", "4"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<Agenda> agendasDisponiveis = (List<Agenda>) resultDisponiveis.getModelAndView().getModel().get("agendas");
+        assertThat(agendasDisponiveis).isNotEmpty();
+        assertThat(agendasDisponiveis).allMatch(a -> a.getMedico().getId().equals(3L));
+
+        List<Medico> medicosNoModel = (List<Medico>) resultDisponiveis.getModelAndView().getModel().get("medicos");
+        assertThat(medicosNoModel).hasSize(1);
+        assertThat(medicosNoModel.get(0).getId()).isEqualTo(3L);
+
+        var resultAgendaList = mockMvc.perform(get("/agenda/list")
+                        .with(user("dr.roberto").roles("MEDICO"))
+                        .param("medicoId", "4"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<Agenda> agendasGerais = (List<Agenda>) resultAgendaList.getModelAndView().getModel().get("agendas");
+        assertThat(agendasGerais).isNotEmpty();
+        assertThat(agendasGerais).allMatch(a -> a.getMedico().getId().equals(3L));
+    }
 }

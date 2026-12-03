@@ -104,7 +104,7 @@ public class AgendamentoController {
 
         model.addAttribute("agendamentos",
                 agendamentoService.listarComFiltros(filtroMedicoId, null, nomePaciente, data, status));
-        model.addAttribute("medicos", medicoRepository.medicos());
+        model.addAttribute("medicos", medicoLogado != null ? java.util.List.of(medicoLogado) : medicoRepository.medicos());
         model.addAttribute("medicoLogado", medicoLogado);
         model.addAttribute("statusList", StatusAgendamento.values());
         model.addAttribute("medicoId", filtroMedicoId);

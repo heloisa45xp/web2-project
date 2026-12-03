@@ -39,10 +39,15 @@ public class AgendaController {
     @GetMapping("/disponiveis")
     public ModelAndView disponiveis(@RequestParam(required = false) Long medicoId,
                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
-                                    ModelMap model) {
-        model.addAttribute("agendas", agendaService.listarDisponiveis(medicoId, data));
-        model.addAttribute("medicos", medicoRepository.medicos());
-        model.addAttribute("medicoId", medicoId);
+                                    ModelMap model,
+                                    Authentication authentication) {
+        Medico medicoLogado = obterMedicoLogadoSeApenasMedico(authentication);
+        Long filtroMedicoId = (medicoLogado != null) ? medicoLogado.getId() : medicoId;
+
+        model.addAttribute("agendas", agendaService.listarDisponiveis(filtroMedicoId, data));
+        model.addAttribute("medicos", medicoLogado != null ? java.util.List.of(medicoLogado) : medicoRepository.medicos());
+        model.addAttribute("medicoLogado", medicoLogado);
+        model.addAttribute("medicoId", filtroMedicoId);
         model.addAttribute("data", data);
         return new ModelAndView("agenda/disponiveis", model);
     }
@@ -57,7 +62,7 @@ public class AgendaController {
         Long filtroMedicoId = (medicoLogado != null) ? medicoLogado.getId() : medicoId;
 
         model.addAttribute("agendas", agendaService.listarComFiltros(filtroMedicoId, data, status));
-        model.addAttribute("medicos", medicoRepository.medicos());
+        model.addAttribute("medicos", medicoLogado != null ? java.util.List.of(medicoLogado) : medicoRepository.medicos());
         model.addAttribute("medicoLogado", medicoLogado);
         model.addAttribute("statusList", StatusAgenda.values());
         model.addAttribute("medicoId", filtroMedicoId);
@@ -70,7 +75,7 @@ public class AgendaController {
     public ModelAndView form(ModelMap model, Authentication authentication) {
         Medico medicoLogado = obterMedicoLogadoSeApenasMedico(authentication);
         model.addAttribute("medicoLogado", medicoLogado);
-        model.addAttribute("medicos", medicoRepository.medicos());
+        model.addAttribute("medicos", medicoLogado != null ? java.util.List.of(medicoLogado) : medicoRepository.medicos());
         return new ModelAndView("agenda/form", model);
     }
 
