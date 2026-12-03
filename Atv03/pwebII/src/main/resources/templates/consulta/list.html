@@ -11,9 +11,41 @@
 <main>
     <div class="container my-4">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h3 mb-0">Lista de Consultas</h2>
-            <a class="btn btn-pastel" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO')" th:href="@{/consulta/form}">Nova Consulta</a>
+            <a class="btn btn-pastel" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO')" th:href="@{/agendamento/list}">Ir para Agendamentos</a>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Filtros -->
+        <div class="card card-pastel shadow-sm mb-3">
+            <div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/consulta/list}" method="get">
+                    <div class="col-md-4">
+                        <label class="form-label" for="nomePaciente">Paciente</label>
+                        <input class="form-control" id="nomePaciente" name="nomePaciente" type="text"
+                               placeholder="Nome do paciente" th:value="${nomePaciente}">
+                    </div>
+                    <div class="col-md-3" th:if="${medicoLogado == null}">
+                        <label class="form-label" for="filtroMedico">Médico</label>
+                        <select class="form-select" id="filtroMedico" name="medicoId">
+                            <option value="">Todos os médicos</option>
+                            <option th:each="m : ${medicos}" th:value="${m.id}"
+                                    th:selected="${medicoId != null and medicoId == m.id}"
+                                    th:text="${m.nome}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="filtroData">Data</label>
+                        <input class="form-control" id="filtroData" name="data" type="date" th:value="${data}">
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button class="btn btn-pastel flex-fill" type="submit">Filtrar</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/consulta/list}">Limpar</a>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <div class="table-responsive">
@@ -27,6 +59,7 @@
                     <th>Anotações</th>
                     <th>Paciente</th>
                     <th>Médico</th>
+                    <th>Agendamento</th>
                     <th class="text-end" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO', 'MEDICO')">Ações</th>
                 </tr>
                 </thead>
@@ -39,6 +72,11 @@
                     <td th:text="${c.anotacoes}"></td>
                     <td th:text="${c.paciente?.nome}"></td>
                     <td th:text="${c.medico?.nome}"></td>
+                    <td>
+                        <span class="badge bg-secondary" th:if="${c.agendamento != null}"
+                              th:text="'#' + ${c.agendamento.id}"></span>
+                        <span class="text-muted small" th:if="${c.agendamento == null}">—</span>
+                    </td>
                     <td class="text-end text-nowrap" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO', 'MEDICO')">
                         <a class="btn btn-sm btn-pastel"
                            th:href="@{/consulta/edit/{id}(id=${c.id})}">Editar</a>
@@ -52,7 +90,7 @@
         </div>
 
         <div class="alert alert-info" th:if="${#lists.isEmpty(consultas)}">
-            Nenhuma consulta agendada.
+            Nenhuma consulta registrada.
         </div>
 
     </div>

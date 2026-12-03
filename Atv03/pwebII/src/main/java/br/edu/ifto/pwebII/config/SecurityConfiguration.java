@@ -41,7 +41,17 @@ public class SecurityConfiguration {
                 // Regras para módulo de Médicos
                 .requestMatchers("/medico/form", "/medico/save", "/medico/edit/**", "/medico/update", "/medico/remove/**").hasRole("ADMIN")
                 .requestMatchers("/medico/list").hasAnyRole("ADMIN", "SECRETARIO")
-                .requestMatchers("/medico/consultas/**").hasAnyRole("ADMIN", "SECRETARIO")
+                .requestMatchers("/medico/consultas/**", "/medico/minha-agenda").hasAnyRole("ADMIN", "SECRETARIO", "MEDICO")
+
+                // Regras para módulo de Agenda Médica
+                .requestMatchers("/agenda/disponiveis").authenticated()
+                .requestMatchers("/agenda/list", "/agenda/form", "/agenda/save", "/agenda/remove/**").hasAnyRole("ADMIN", "SECRETARIO", "MEDICO")
+
+                // Regras para módulo de Agendamentos
+                .requestMatchers("/agendamento/meus-agendamentos").authenticated()
+                .requestMatchers("/agendamento/agendar", "/agendamento/agendar/**", "/agendamento/cancelar/**").hasAnyRole("ADMIN", "SECRETARIO", "PACIENTE")
+                .requestMatchers("/agendamento/list").hasAnyRole("ADMIN", "SECRETARIO", "MEDICO")
+                .requestMatchers("/agendamento/confirmar/**").hasAnyRole("ADMIN", "SECRETARIO")
 
                 // Regras para módulo de Consultas
                 .requestMatchers("/consulta/remove/**").hasAnyRole("ADMIN", "SECRETARIO")

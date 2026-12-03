@@ -25,19 +25,54 @@ public class RepositorioPaciente {
     }
 
     public List<Paciente> pacientes(){
-        Query query = editm.createQuery("from Paciente");
+        Query query = editm.createQuery("from Paciente p order by p.nome asc");
+        return query.getResultList();
+    }
+
+    public List<Paciente> buscar(String termo) {
+        if (termo == null || termo.isBlank()) {
+            return pacientes();
+        }
+        Query query = editm.createQuery(
+                "select p from Paciente p where " +
+                "lower(p.nome) like lower(concat('%', :termo, '%')) or " +
+                "lower(p.cpf) like lower(concat('%', :termo, '%')) or " +
+                "lower(p.email) like lower(concat('%', :termo, '%')) " +
+                "order by p.nome asc");
+        query.setParameter("termo", termo.trim());
         return query.getResultList();
     }
 
     public List<Paciente> pacientesPorMedico(Long medicoId) {
-        Query query = editm.createQuery("select distinct c.paciente from Consulta c where c.medico.id = :medicoId");
+        Query query = editm.createQuery("select distinct c.paciente from Consulta c where c.medico.id = :medicoId order by c.paciente.nome asc");
         query.setParameter("medicoId", medicoId);
+        return query.getResultList();
+    }
+
+    public List<Paciente> buscarPorMedico(Long medicoId, String termo) {
+        if (termo == null || termo.isBlank()) {
+            return pacientesPorMedico(medicoId);
+        }
+        Query query = editm.createQuery(
+                "select distinct c.paciente from Consulta c where c.medico.id = :medicoId and (" +
+                "lower(c.paciente.nome) like lower(concat('%', :termo, '%')) or " +
+                "lower(c.paciente.cpf) like lower(concat('%', :termo, '%')) or " +
+                "lower(c.paciente.email) like lower(concat('%', :termo, '%'))" +
+                ") order by c.paciente.nome asc");
+        query.setParameter("medicoId", medicoId);
+        query.setParameter("termo", termo.trim());
         return query.getResultList();
     }
 
     public void remove(Long id){
         Paciente p = editm.find(Paciente.class, id);
         if (p != null) {
+            editm.createQuery("delete from Consulta c where c.paciente.id = :id").setParameter("id", id).executeUpdate();
+            editm.createQuery(
+                    "update Agenda a set a.status = br.edu.ifto.pwebII.model.entity.StatusAgenda.DISPONIVEL " +
+                    "where a.id in (select ag.agenda.id from Agendamento ag where ag.paciente.id = :id and ag.status = br.edu.ifto.pwebII.model.entity.StatusAgendamento.AGENDADO)")
+                    .setParameter("id", id).executeUpdate();
+            editm.createQuery("delete from Agendamento ag where ag.paciente.id = :id").setParameter("id", id).executeUpdate();
             editm.remove(p);
         }
     }

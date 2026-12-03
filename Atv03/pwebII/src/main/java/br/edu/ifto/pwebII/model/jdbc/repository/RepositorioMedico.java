@@ -22,13 +22,31 @@ public class RepositorioMedico {
   }
 
   public List<Medico> medicos() {
-      Query query = editm.createQuery("from Medico");
+      Query query = editm.createQuery("from Medico m order by m.nome asc");
+      return query.getResultList();
+  }
+
+  public List<Medico> buscar(String termo) {
+      if (termo == null || termo.isBlank()) {
+          return medicos();
+      }
+      Query query = editm.createQuery(
+              "select m from Medico m where " +
+              "lower(m.nome) like lower(concat('%', :termo, '%')) or " +
+              "lower(m.crm) like lower(concat('%', :termo, '%')) or " +
+              "lower(m.cpf) like lower(concat('%', :termo, '%')) or " +
+              "lower(m.email) like lower(concat('%', :termo, '%')) " +
+              "order by m.nome asc");
+      query.setParameter("termo", termo.trim());
       return query.getResultList();
   }
 
   public void remove(Long id) {
       Medico m = editm.find(Medico.class, id);
       if (m != null) {
+          editm.createQuery("delete from Consulta c where c.medico.id = :id").setParameter("id", id).executeUpdate();
+          editm.createQuery("delete from Agendamento ag where ag.agenda.id in (select a.id from Agenda a where a.medico.id = :id)").setParameter("id", id).executeUpdate();
+          editm.createQuery("delete from Agenda a where a.medico.id = :id").setParameter("id", id).executeUpdate();
           editm.remove(m);
       }
   }

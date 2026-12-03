@@ -16,6 +16,25 @@
             <a class="btn btn-pastel" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIO')" th:href="@{/paciente/form}">Novo Paciente</a>
         </div>
 
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Pesquisa -->
+        <div class="card card-pastel shadow-sm mb-3">
+            <div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/paciente/list}" method="get">
+                    <div class="col-md-9">
+                        <label class="form-label" for="buscaPaciente">Pesquisar paciente</label>
+                        <input class="form-control" id="buscaPaciente" name="busca" type="text"
+                               placeholder="Digite nome, CPF ou e-mail" th:value="${busca}">
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-pastel flex-fill" type="submit">Pesquisar</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/paciente/list}">Limpar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-striped table-hover table-pastel align-middle">
                 <thead class="table-light">

@@ -2,6 +2,7 @@ package br.edu.ifto.pwebII.controller;
 
 import static br.edu.ifto.pwebII.config.SecurityUtils.redirectAfterOperation;
 
+import br.edu.ifto.pwebII.config.SecurityUtils;
 import br.edu.ifto.pwebII.model.entity.Medico;
 import br.edu.ifto.pwebII.model.entity.Perfil;
 import br.edu.ifto.pwebII.model.entity.Pessoa;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 @Controller
@@ -61,8 +63,9 @@ public class MedicoController {
     }
 
     @GetMapping("/list")
-    public ModelAndView list(ModelMap model) {
-        model.addAttribute("medicos", repository.medicos());
+    public ModelAndView list(@RequestParam(required = false) String busca, ModelMap model) {
+        model.addAttribute("busca", busca);
+        model.addAttribute("medicos", repository.buscar(busca));
         return new ModelAndView("medico/list", model);
     }
 
@@ -166,7 +169,14 @@ public class MedicoController {
 
     // Requisito: Visualizar consultas de um médico
     @GetMapping("/consultas/{id}")
-    public ModelAndView consultas(@PathVariable("id") Long id, ModelMap model) {
+    public ModelAndView consultas(@PathVariable("id") Long id, ModelMap model, Authentication authentication) {
+        if (authentication != null && SecurityUtils.hasRole(authentication, "MEDICO")
+                && !SecurityUtils.hasAnyRole(authentication, "ADMIN", "SECRETARIO")) {
+            Pessoa pessoa = pessoaRepository.buscarPorUsuario(authentication.getName());
+            if (pessoa instanceof Medico m && !m.getId().equals(id)) {
+                return new ModelAndView("redirect:/medico/consultas/" + m.getId());
+            }
+        }
         Medico medico = repository.medico(id);
         model.addAttribute("medico", medico);
         model.addAttribute("consultas", consultaRepository.consultasPorMedico(id));

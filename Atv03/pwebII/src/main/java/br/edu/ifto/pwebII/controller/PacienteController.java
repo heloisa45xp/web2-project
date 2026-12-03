@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 @Controller
@@ -62,16 +63,19 @@ public class PacienteController {
     }
 
     @GetMapping("/list")
-    public ModelAndView list(ModelMap model, Authentication authentication) {
+    public ModelAndView list(@RequestParam(required = false) String busca,
+                             ModelMap model,
+                             Authentication authentication) {
+        model.addAttribute("busca", busca);
         if (authentication != null && SecurityUtils.hasRole(authentication, "MEDICO")
                 && !SecurityUtils.hasAnyRole(authentication, "ADMIN", "SECRETARIO")) {
             Pessoa pessoa = pessoaRepository.buscarPorUsuario(authentication.getName());
             if (pessoa instanceof br.edu.ifto.pwebII.model.entity.Medico medico) {
-                model.addAttribute("pacientes", repository.pacientesPorMedico(medico.getId()));
+                model.addAttribute("pacientes", repository.buscarPorMedico(medico.getId(), busca));
                 return new ModelAndView("paciente/list", model);
             }
         }
-        model.addAttribute("pacientes", repository.pacientes());
+        model.addAttribute("pacientes", repository.buscar(busca));
         return new ModelAndView("paciente/list", model);
     }
 
